@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/HYGON-AI/hcu-exporter/v3/pkg/podresources"
+	"github.com/HYGON-AI/hcu-exporter/v3/pkg/slowmetrics"
 	"github.com/HYGON-AI/hcu-exporter/v3/pkg/util"
 
 	"github.com/HYGON-AI/hcu-dcgm/v3/pkg/dcgm"
@@ -59,6 +60,8 @@ func runMetricsCollectLoop() {
 		vhcuInfoMap := buildVHCUInfoMap(vdeviceInfos)
 		metricsHCUCollectMap := collectAllHCUMetrics(deviceInfos)
 		metricsVHCUCollectMap := collectAllVHCUMetrics(vdeviceInfos)
+		// Slow ~1s queries run after every ordinary query, on one shared pool.
+		mergeSlowMetrics(metricsHCUCollectMap, collectSlowHCUMetrics(deviceInfos))
 
 		collectorReset()
 		vhcuCollectorReset()
@@ -145,8 +148,10 @@ func collectAllHCUMetrics(deviceInfos []dcgm.DeviceInfo) map[int]map[string]floa
 }
 
 func collectDeviceMetricValues(info dcgm.DeviceInfo, out map[string]float64) {
-	pcieBandwidth, pcieBwFetched := dcgm.PcieBandwidthInfo{}, false
 	for _, metrics := range metricsList {
+		if slowmetrics.IsSlowMetric(metrics) {
+			continue
+		}
 		if collectECCMetric(info.DvInd, metrics, out) {
 			continue
 		}
@@ -160,27 +165,6 @@ func collectDeviceMetricValues(info dcgm.DeviceInfo, out map[string]float64) {
 			}
 			for seID, percent := range seUsage.Percent {
 				out[metrics+"-"+strconv.Itoa(seID)] = float64(percent)
-			}
-			continue
-		}
-		if strings.EqualFold(metrics, "hcu_pciebw_mb") ||
-			strings.EqualFold(metrics, "hcu_pcie_receive_mb") ||
-			strings.EqualFold(metrics, "hcu_pcie_sent_mb") {
-			if !pcieBwFetched {
-				var err error
-				pcieBandwidth, err = dcgm.PcieBw(info.DvInd)
-				if err != nil {
-					glog.Errorf("Get Pciebw error: %v", err)
-				}
-				pcieBwFetched = true
-			}
-			switch metrics {
-			case "hcu_pciebw_mb":
-				out[metrics] = float64(pcieBandwidth.Sent + pcieBandwidth.Received)
-			case "hcu_pcie_receive_mb":
-				out[metrics] = float64(pcieBandwidth.Received)
-			case "hcu_pcie_sent_mb":
-				out[metrics] = float64(pcieBandwidth.Sent)
 			}
 			continue
 		}
