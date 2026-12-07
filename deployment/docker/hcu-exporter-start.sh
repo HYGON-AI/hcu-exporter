@@ -36,7 +36,7 @@ docker run --name hcu-exporter -d --privileged \
 -e CONNECT_K8S="${CONNECT_K8S}" \
 -e METRICS_LEVEL="${METRICS_LEVEL}" \
 -e SAMPLE_DURATION_MS="${SAMPLE_DURATION_MS}" \
-harbor.sourcefind.cn:5443/hcu/admin/base/hcu-exporter:v2.4.1
+harbor.sourcefind.cn:5443/hcu/admin/base/hcu-exporter:v3.0.3
 
 # ====== 示例 ======
 
@@ -45,7 +45,7 @@ harbor.sourcefind.cn:5443/hcu/admin/base/hcu-exporter:v2.4.1
 # --device=/dev/kfd --device=/dev/mkfd --device=/dev/dri \
 # -v /etc/vdev:/etc/vdev -v /etc/hostname:/etc/hostname -v /opt/hyhal:/opt/hyhal \
 # -p 16080:16080 \
-# harbor.sourcefind.cn:5443/hcu/admin/base/hcu-exporter:v2.4.1 \
+# harbor.sourcefind.cn:5443/hcu/admin/base/hcu-exporter:v3.0.3 \
 # -ips=127.0.0.1,10.0.0.0/8
 
 # 2) 裸机部署，不连接 K8S：
@@ -57,7 +57,7 @@ harbor.sourcefind.cn:5443/hcu/admin/base/hcu-exporter:v2.4.1
 # --device=/dev/kfd --device=/dev/mkfd --device=/dev/dri \
 # -v /etc/vdev:/etc/vdev -v /etc/hostname:/etc/hostname -v /opt/hyhal:/opt/hyhal \
 # -p 16080:16080 -e CONNECT_K8S=false \
-# harbor.sourcefind.cn:5443/hcu/admin/base/hcu-exporter:v2.4.1
+# harbor.sourcefind.cn:5443/hcu/admin/base/hcu-exporter:v3.0.3
 
 # 3) 按采集成本选用档位（环境变量）：
 # export METRICS_LEVEL=medium
@@ -68,12 +68,12 @@ harbor.sourcefind.cn:5443/hcu/admin/base/hcu-exporter:v2.4.1
 # --device=/dev/kfd --device=/dev/mkfd --device=/dev/dri \
 # -v /etc/vdev:/etc/vdev -v /etc/hostname:/etc/hostname -v /opt/hyhal:/opt/hyhal \
 # -p 16080:16080 -e METRICS_LEVEL=low -e CONNECT_K8S=false \
-# harbor.sourcefind.cn:5443/hcu/admin/base/hcu-exporter:v2.4.1
+# harbor.sourcefind.cn:5443/hcu/admin/base/hcu-exporter:v3.0.3
 
 # 4) 按采集成本选用档位（容器启动参数，等价于环境变量）：
 # docker run --name hcu-exporter -d --privileged \
 # --device=/dev/kfd --device=/dev/mkfd --device=/dev/dri \
 # -v /etc/vdev:/etc/vdev -v /etc/hostname:/etc/hostname -v /opt/hyhal:/opt/hyhal \
 # -p 16080:16080 -e CONNECT_K8S=false \
-# harbor.sourcefind.cn:5443/hcu/admin/base/hcu-exporter:v2.4.1 \
+# harbor.sourcefind.cn:5443/hcu/admin/base/hcu-exporter:v3.0.3 \
 # --metrics-level=medium
