@@ -332,7 +332,7 @@ docker run --name hcu-exporter -d --privileged \
 | ---- | ---------------- | -------- | -------- |
 | `low` | 通常数十毫秒量级（多项直接读取叠加） | 短 scrape 间隔、卡数多、只要核心运行态 | 温控 / 功耗 / 时钟 / 显存 / 瞬时利用率 `hcu_utilizationrate` / ECC / 风扇 / 拓扑 / UMC / vHCU 等直接查询 |
 | `medium` | 在 low 基础上再增加约数十～数百毫秒 | 需要总线带宽、进程占用、健康状态 | low + DF/Hylink/XHCL 带宽、`hcu_health_status`、进程类 `hcu_process_*` |
-| `high` | 在 medium 基础上，**每卡每轮**可能再增加约 **1～数秒** | 需要 PCIe 吞吐、last-second util、采样窗口利用率 | medium + 下表「高成本」指标 |
+| `high` | 在 medium 基础上增加 4 类约 1 秒查询；整轮共用 4 个 worker 重叠等待，不再按卡串行叠加 | 需要 PCIe 吞吐、采样窗口利用率 | medium + 下表「高成本」指标 |
 
 ### 高成本指标（仅 `high`）
 
@@ -341,10 +341,11 @@ docker run --name hcu-exporter -d --privileged \
 | `hcu_pciebw_mb` / `hcu_pcie_sent_mb` / `hcu_pcie_receive_mb` | `PcieBw` | `--showbw` | ~1088 ms | 固定约 1s 吞吐窗口；三指标合并一次调用 |
 | `hcu_util_percent` | `DevBusyPercent` | `--showhcuutil` | ~1025 ms | last second busy% |
 | `hcu_cu_usage` | `HCUCuUsage` | `--showcuutil` | ~1074 ms | last second CU 利用率 |
-| `hcu_sampled_usage` / `hcu_cu_sampled_usage` / `hcu_wave_sampled_usage` | `HCU*SampledUsage` | 无独立 CLI | ≈ `--sample-duration-ms`（默认 1000） | 调用方指定采样窗口 |
-| `hcu_cu_util` / `hcu_wave_util` | `DevCuUtil` / `DevWaveUtil` | — | ≈ `--sample-duration-ms` | 同上 |
+| `hcu_sampled_usage` | `HCUSampledUsage` | 无独立 CLI | ≈ `--sample-duration-ms`（默认 1000） | 调用方指定采样窗口 |
+| `hcu_cu_sampled_usage` / `hcu_cu_util` | `HCUCUSampledUsage`（一次调用填两个指标） | 无独立 CLI | ≈ `--sample-duration-ms` | `hcu_cu_util` 不再单独调用 `DevCuUtil` |
+| `hcu_wave_sampled_usage` / `hcu_wave_util` | `HCUWaveSampledUsage`（一次调用填两个指标） | 无独立 CLI | ≈ `--sample-duration-ms` | `hcu_wave_util` 不再单独调用 `DevWaveUtil` |
 
-> 若同时启用多项高成本指标，等待会**叠加**（PCIe 三项除外，只调一次 `PcieBw`）。可将 `--sample-duration-ms` 调小以降低采样类耗时，并重新压测。
+> `PcieBw` 与三项采样查询在普通指标和虚拟卡指标之后执行，所有卡共用 4 个 worker。同一接口只调用一次。`hcu_util_percent` 和 `hcu_cu_usage` 仍走原来的串行路径。可将 `--sample-duration-ms` 调小以降低采样类耗时，并重新压测。
 
 ### 中成本补充（`medium` / `high`）
 

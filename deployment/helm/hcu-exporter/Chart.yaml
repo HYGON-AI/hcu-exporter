@@ -4,9 +4,9 @@
 apiVersion: v3
 name: hcu-exporter
 description: A Helm chart for HCU exporter
-version: "v3.0.2"
+version: "v3.0.3"
 kubeVersion: ">1.18.0-0"
-appVersion: "v3.0.2"
+appVersion: "v3.0.3"
 keywords:
   - hcu
   - dtk
