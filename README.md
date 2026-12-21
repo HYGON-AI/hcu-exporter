@@ -423,7 +423,7 @@ JSON 格式为 `{"改写后的 label 名": "展示 label 名"}`，**全局生效
 - 未出现在配置中、且以 `hcu_` / `vhcu_` 开头的 Label 按 `RESOURCE_PREFIX` 改写
 - 展示 Label 名必须全局唯一；若某指标在重命名后出现 Label 重名，启动失败
 
-`RESOURCE_PREFIX=*` 时：
+`RESOURCE_PREFIX=*cu` 时：
 
 ```json
 {
