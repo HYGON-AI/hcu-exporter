@@ -85,7 +85,7 @@ func exporterFlags() []cli.Flag {
 			Name: "metrics-define",
 			Usage: "JSON map of metric names after RESOURCE_PREFIX rewrite to exported display names. " +
 				"RESOURCE_PREFIX=hcu: {\"hcu_ce_count\":\"ce_count\"}. " +
-				"RESOURCE_PREFIX=dcu: {\"dcu_ce_count\":\"ce_count\"}. " +
+				"RESOURCE_PREFIX=*cu: {\"*cu_ce_count\":\"ce_count\"}. " +
 				"Keys are not the built-in hcu_* names unless the prefix is hcu. " +
 				"Listed names override the prefix rewrite. Display names must be unique.",
 			Value:   "",
@@ -95,7 +95,7 @@ func exporterFlags() []cli.Flag {
 			Name: "label-define",
 			Usage: "JSON map of global label renames. Keys are label names after RESOURCE_PREFIX rewrite. " +
 				"RESOURCE_PREFIX=hcu: {\"hcu_pod_name\":\"pod_name\",\"block_type\":\"b_type\"}. " +
-				"RESOURCE_PREFIX=dcu: {\"dcu_pod_name\":\"pod_name\",\"block_type\":\"b_type\"}. " +
+				"RESOURCE_PREFIX=*cu: {\"*cu_pod_name\":\"pod_name\",\"block_type\":\"b_type\"}. " +
 				"Listed labels override the prefix rewrite. Display label names must be unique.",
 			Value:   "",
 			EnvVars: []string{"LABEL_DEFINE"},
@@ -154,7 +154,7 @@ func exporterFlags() []cli.Flag {
 		},
 		&cli.StringFlag{
 			Name: "resource-prefix",
-			Usage: "product-family prefix; must match device-plugin RESOURCE_PREFIX (hcu | *cu | dcu, default hcu).\n" +
+			Usage: "product-family prefix; must match device-plugin RESOURCE_PREFIX (hcu | *cu , default hcu).\n" +
 				"\t\tAlso rewrites exported metric and label prefixes: hcu_* -> <family>_*, vhcu_* -> v<family>_*.\n" +
 				"\t\tMETRICS_DEFINE and LABEL_DEFINE override this rewrite for the names they list.\n" +
 				"\t\tCharacters illegal in Prometheus names are dropped (*cu exports as cu).",

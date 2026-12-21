@@ -259,7 +259,7 @@ docker build -t hcu-exporter:latest .
 | `--sample-duration-ms` | `SAMPLE_DURATION_MS`  | `1000`               | 采样类利用率指标的采样窗口时长（毫秒）；仅 `high` 档中相关指标生效                                                                         |
 | `--kube-config`        | `KUBE_CONFIG`         | `/root/.kube/config` | Kubeconfig 路径；不存在时使用 InCluster 配置                                                                                               |
 | `--connect-k8s`        | `CONNECT_K8S`         | `true`               | 是否连接 K8s 采集 Pod 关联信息                                                                                                             |
-| `--resource-prefix`    | `RESOURCE_PREFIX`     | `hcu`                | 产品族前缀，须与 device-plugin 一致：`hcu` / `*cu` / `dcu`。同时改写导出指标名与 Label 前缀（`*cu` 导出名去掉 `*`，变为 `cu_*` / `vcu_*`） |
+| `--resource-prefix`    | `RESOURCE_PREFIX`     | `hcu`                | 产品族前缀，须与 device-plugin 一致：`hcu` / `*cu` 。同时改写导出指标名与 Label 前缀（`*cu` 导出名去掉 `*`，变为 `cu_*` / `vcu_*`） |
 | `--hylink-detail`      | `HYLINK_DETAIL`       | `false`              | 是否输出 Hylink 每条链路的明细指标                                                                                                         |
 | `--ips`                | `ALLOWED_IPS`         | 空（不限制）         | 允许访问 `/metrics` 的 IP 或 CIDR，逗号分隔                                                                                                |
 | `--stderrthreshold`    | `LOG_THRESHOLD`       | `INFO`               | 日志级别：`INFO` / `WARNING` / `ERROR`                                                                                                     |
@@ -378,19 +378,19 @@ docker run --name hcu-exporter -d --privileged \
 
 ## 指标与标签自定义
 
-Exporter 对外暴露的指标名、以及名称里带产品族前缀的 Label，默认跟随 `RESOURCE_PREFIX`。`RESOURCE_PREFIX=hcu` 时导出名与内部名相同。改为 `dcu` 时：
+Exporter 对外暴露的指标名、以及名称里带产品族前缀的 Label，默认跟随 `RESOURCE_PREFIX`。`RESOURCE_PREFIX=hcu` 时导出名与内部名相同。改为 `*cu` 时：
 
 | 改写后的名称（`METRICS_DEFINE` / `LABEL_DEFINE` 的 key） | 对应内部名 |
-| -------------------------------------------------------- | ---------- |
-| `dcu_ce_count` | `hcu_ce_count` |
-| `vdcu_utilizationrate` | `vhcu_utilizationrate` |
-| `dcu_process_hcu_percent` | `hcu_process_hcu_percent`（只改开头的 `hcu_`） |
-| Label `dcu_pod_name` | `hcu_pod_name` |
-| Label `vdcu_minor_number` | `vhcu_minor_number` |
+|----------------------------------------------------------| ---------- |
+| `*cu_ce_count`                                           | `hcu_ce_count` |
+| `v*cu_utilizationrate`                                   | `vhcu_utilizationrate` |
+| `*cu_process_hcu_percent`                                | `hcu_process_hcu_percent`（只改开头的 `hcu_`） |
+| Label `*cu_pod_name`                                     | `hcu_pod_name` |
+| Label `v*cu_minor_number`                                | `vhcu_minor_number` |
 
 规则：`hcu_*` → `<family>_*`，`vhcu_*` → `v<family>_*`。`RESOURCE_PREFIX=*cu` 时，Prometheus 名称不能包含 `*`，实际导出名和配置 key 使用去掉 `*` 后的 `cu`（`cu_ce_count`、`vcu_utilizationrate`、`cu_pod_name`）；K8s 资源名仍是 `hygon.com/*cu`。
 
-`METRICS_DEFINE` 和 `LABEL_DEFINE` 的 **key 写改写之后的名称**。前缀是 `dcu` 时，把 `dcu_ce_count` 再导出为 `ce_count` 应写 `{"dcu_ce_count":"ce_count"}`，不要写内部名 `hcu_ce_count`。未列出的名称仍按 `RESOURCE_PREFIX` 改写。`--enable-metrics` 仍使用内部名（`hcu_temp`），它只决定采集哪些指标。
+`METRICS_DEFINE` 和 `LABEL_DEFINE` 的 **key 写改写之后的名称**。前缀是 `*cu` 时，把 `*cu_ce_count` 再导出为 `ce_count` 应写 `{"*cu_ce_count":"ce_count"}`，不要写内部名 `hcu_ce_count`。未列出的名称仍按 `RESOURCE_PREFIX` 改写。`--enable-metrics` 仍使用内部名（`hcu_temp`），它只决定采集哪些指标。
 
 仓库里的 Grafana 面板查询的是默认 `hcu_*` 名称。换前缀后需要改查询，或用 `METRICS_DEFINE` / `LABEL_DEFINE` 把需要保留的名字钉回去。
 
@@ -398,21 +398,21 @@ Exporter 对外暴露的指标名、以及名称里带产品族前缀的 Label�
 
 JSON 格式为 `{"改写后的指标名": "展示名"}`：
 
-- **Key** 是 `RESOURCE_PREFIX` 改写后的指标名。前缀为 `hcu` 时写 `hcu_ce_count`；前缀为 `dcu` 时写 `dcu_ce_count`
+- **Key** 是 `RESOURCE_PREFIX` 改写后的指标名。前缀为 `hcu` 时写 `hcu_ce_count`；前缀为 `*cu` 时写 `*cu_ce_count`
 - **Value** 为 `/metrics` 中实际暴露的 Prometheus 指标名
 - 未出现在 JSON 中的指标按 `RESOURCE_PREFIX` 改写前缀；前缀为 `hcu` 时保持原名
 - 所有最终展示名（含自动改写后的名字）必须全局唯一；配置非法时启动失败
 
-`RESOURCE_PREFIX=dcu` 时：
+`RESOURCE_PREFIX=*cu` 时：
 
 ```json
 {
-  "dcu_ce_count": "ce_count",
-  "dcu_compute_unit_count": "compute_unit_count"
+  "*cu_ce_count": "ce_count",
+  "*cu_compute_unit_count": "compute_unit_count"
 }
 ```
 
-上例中，`dcu_ce_count` 导出为 `ce_count`，`dcu_compute_unit_count` 导出为 `compute_unit_count`，其余指标仍按 `dcu_*` / `vdcu_*` 导出。前缀为 `hcu` 时，key 与原来一样，写 `hcu_ce_count`。
+上例中，`*cu_ce_count` 导出为 `ce_count`，`*cu_compute_unit_count` 导出为 `compute_unit_count`，其余指标仍按 `*cu_*` / `v*cu_*` 导出。前缀为 `hcu` 时，key 与原来一样，写 `hcu_ce_count`。
 
 ### `--label-define`：重命名 Label
 
@@ -423,18 +423,18 @@ JSON 格式为 `{"改写后的 label 名": "展示 label 名"}`，**全局生效
 - 未出现在配置中、且以 `hcu_` / `vhcu_` 开头的 Label 按 `RESOURCE_PREFIX` 改写
 - 展示 Label 名必须全局唯一；若某指标在重命名后出现 Label 重名，启动失败
 
-`RESOURCE_PREFIX=dcu` 时：
+`RESOURCE_PREFIX=*` 时：
 
 ```json
 {
   "block_type": "b_type",
-  "dcu_pod_name": "pod_name",
-  "dcu_pod_namespace": "namespace",
+  "*cu_pod_name": "pod_name",
+  "*cu_pod_namespace": "namespace",
   "device_id": "uuid"
 }
 ```
 
-上例中，`device_id` 导出为 `uuid`，`dcu_pod_name` 导出为 `pod_name`，`block_type` 导出为 `b_type`。前缀为 `hcu` 时，pod 相关 key 仍写 `hcu_pod_name`、`hcu_pod_namespace`。
+上例中，`device_id` 导出为 `uuid`，`*cu_pod_name` 导出为 `pod_name`，`block_type` 导出为 `b_type`。前缀为 `hcu` 时，pod 相关 key 仍写 `hcu_pod_name`、`hcu_pod_namespace`。
 
 ### 配置关系说明
 
@@ -713,7 +713,7 @@ hcu-exporter/
 
 **Q: 指标中没有 Pod 信息？**
 
-确认 `--connect-k8s=true`（默认），Kubelet Pod Resources Socket 存在（`/var/lib/kubelet/pod-resources/kubelet.sock`），Pod 已申请 `hygon.com/*` 资源，RBAC 与 `/etc/vdev` 挂载配置正确，且 `--resource-prefix` / `RESOURCE_PREFIX` 与节点上 device-plugin 一致（例如均为 `dcu` 或均为 `*cu`）。
+确认 `--connect-k8s=true`（默认），Kubelet Pod Resources Socket 存在（`/var/lib/kubelet/pod-resources/kubelet.sock`），Pod 已申请 `hygon.com/*` 资源，RBAC 与 `/etc/vdev` 挂载配置正确，且 `--resource-prefix` / `RESOURCE_PREFIX` 与节点上 device-plugin 一致（例如均为均为 `*cu`）。
 
 **Q: 进程自动退出并提示 "Metrics Collect Stuck"？**
 
@@ -726,12 +726,12 @@ hcu-exporter/
 **Q: 启动时报 `metrics-define` 或 `label-define` 解析错误？**
 
 - 确认 JSON 格式合法（建议使用单引号包裹整个参数，内部使用双引号）
-- `--metrics-define` 的 Key 必须是 `RESOURCE_PREFIX` 改写后的指标名（`dcu` 时写 `dcu_ce_count`，不要写 `hcu_ce_count`）；展示名需符合 Prometheus 命名规范且全局唯一
-- `--label-define` 的 Key 为改写后的 Label 名（`dcu` 时写 `dcu_pod_name`），Value 为展示 Label 名；展示名需符合 Prometheus 命名规范且全局唯一；重命名后同一指标内 Label 不能重名
+- `--metrics-define` 的 Key 必须是 `RESOURCE_PREFIX` 改写后的指标名（`*cu` 时写 `*cu_ce_count`，不要写 `hcu_ce_count`）；展示名需符合 Prometheus 命名规范且全局唯一
+- `--label-define` 的 Key 为改写后的 Label 名（`*cu` 时写 `*cu_pod_name`），Value 为展示 Label 名；展示名需符合 Prometheus 命名规范且全局唯一；重命名后同一指标内 Label 不能重名
 
 **Q: `--enable-metrics` 和 `--metrics-define` 分别填什么名称？**
 
-`--enable-metrics` 始终使用内部指标名（如 `hcu_ce_count`），只决定采集哪些指标。`--metrics-define` 的 Key 是 `RESOURCE_PREFIX` 改写后的名称：前缀为 `hcu` 时写 `hcu_ce_count`，前缀为 `dcu` 时写 `dcu_ce_count`，Value 为最终展示名。`--label-define` 同样使用改写后的 Label 名作为 Key。
+`--enable-metrics` 始终使用内部指标名（如 `hcu_ce_count`），只决定采集哪些指标。`--metrics-define` 的 Key 是 `RESOURCE_PREFIX` 改写后的名称：前缀为 `hcu` 时写 `hcu_ce_count`，前缀为 `*cu` 时写 `*cu_ce_count`，Value 为最终展示名。`--label-define` 同样使用改写后的 Label 名作为 Key。
 
 **Q: `--metrics-level` 与 `--enable-metrics` 如何选择？**
 
