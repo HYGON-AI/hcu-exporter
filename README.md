@@ -178,7 +178,7 @@ Helm 模板在 `connectK8s=true` 时自动挂载 Kubelet 目录并创建 Pod 读
 
 #### 节点标签前缀必须与 k8s-hcu-label-node 的 LABEL_PREFIX 一致
 
-exporter 的 `nodeSelector` 默认匹配 `hygon.com/hcu: "true"`，这个键来自 [k8s-hcu-label-node](../k8s-hcu-label-node) 的默认 `LABEL_PREFIX`。若 label-node 部署时把 `LABEL_PREFIX` 改成了其它值（例如 `dcu`），节点上不会出现 `hygon.com/hcu` 标签，**DaemonSet 的期望副本数会变成 0，exporter 一个 Pod 都不会创建，kubectl 也不会报错**，只会表现为监控面板上没有数据。
+exporter 的 `nodeSelector` 默认匹配 `hygon.com/hcu: "true"`，这个键来自 [k8s-hcu-label-node](../k8s-hcu-label-node) 的默认 `LABEL_PREFIX`。若 label-node 部署时把 `LABEL_PREFIX` 改成了其它值（例如 `*cu`），节点上不会出现 `hygon.com/hcu` 标签，**DaemonSet 的期望副本数会变成 0，exporter 一个 Pod 都不会创建，kubectl 也不会报错**，只会表现为监控面板上没有数据。
 
 排查确认当前前缀：
 
@@ -198,7 +198,7 @@ kubectl -n kube-system get ds hcu-exporter
 | 静态清单 | `deployment/static/hcu-exporter.yaml` 中 `nodeSelector` 的键 |
 | Helm | `deployment/helm/hcu-exporter/values.yaml` 中 `nodeSelector` 的键 |
 
-> 注意区分两套前缀：`RESOURCE_PREFIX`（`hcu` / `dcu` 等）只影响采集时匹配的扩展资源名（`hygon.com/hcu`、`hygon.com/hcunum` 等），与节点标签无关；节点标签只由 label-node 的 `LABEL_PREFIX` 决定。两者互相独立，改一个不会自动带动另一个。
+> 注意区分两套前缀：`RESOURCE_PREFIX`（`hcu` / `*cu` 等）只影响采集时匹配的扩展资源名（`hygon.com/hcu`、`hygon.com/hcunum` 等），与节点标签无关；节点标签只由 label-node 的 `LABEL_PREFIX` 决定。两者互相独立，改一个不会自动带动另一个。
 
 ## 源码编译
 
@@ -248,23 +248,23 @@ docker build -t hcu-exporter:latest .
 
 命令行参数与环境变量一一对应，**命令行优先级高于环境变量**。
 
-| 参数                   | 环境变量              | 默认值               | 说明                                                                 |
-| ---------------------- | --------------------- | -------------------- | -------------------------------------------------------------------- |
-| `--pulse`              | `PULSE`               | `10`                 | 指标采集间隔（秒）                                                   |
-| `--port`               | `HCU_EXPORTER_LISTEN` | `16080`              | HTTP 监听端口                                                        |
-| `--metrics-level`      | `METRICS_LEVEL`       | `high`               | 按采集成本启用指标档位：`low` / `medium` / `high`（详见下节）        |
-| `--enable-metrics`     | `ENABLE_METRICS`      | 空                   | 逗号分隔的**内部指标名**列表；**非空时优先生效，覆盖** `--metrics-level` |
+| 参数                   | 环境变量              | 默认值               | 说明                                                                            |
+| ---------------------- | --------------------- | -------------------- |---------------------------------------------------------------------------------|
+| `--pulse`              | `PULSE`               | `10`                 | 指标采集间隔（秒）                                                              |
+| `--port`               | `HCU_EXPORTER_LISTEN` | `16080`              | HTTP 监听端口                                                                   |
+| `--metrics-level`      | `METRICS_LEVEL`       | `high`               | 按采集成本启用指标档位：`low` / `medium` / `high`（详见下节）                   |
+| `--enable-metrics`     | `ENABLE_METRICS`      | 空                   | 逗号分隔的**内部指标名**列表；**非空时优先生效，覆盖** `--metrics-level`        |
 | `--metrics-define`     | `METRICS_DEFINE`      | 空                   | JSON 映射：内部指标名 → 导出展示名（详见[指标与标签自定义](#指标与标签自定义)） |
-| `--label-define`       | `LABEL_DEFINE`        | 空                   | JSON 全局 Label 重命名映射（详见[指标与标签自定义](#指标与标签自定义)） |
-| `--sample-duration-ms` | `SAMPLE_DURATION_MS`  | `1000`               | 采样类利用率指标的采样窗口时长（毫秒）；仅 `high` 档中相关指标生效     |
-| `--kube-config`        | `KUBE_CONFIG`         | `/root/.kube/config` | Kubeconfig 路径；不存在时使用 InCluster 配置                         |
-| `--connect-k8s`        | `CONNECT_K8S`         | `true`               | 是否连接 K8s 采集 Pod 关联信息                                       |
-| `--resource-prefix`    | `RESOURCE_PREFIX`     | `hcu`                | 产品族资源名前缀，须与 device-plugin 一致：`hcu` / `*cu` / `dcu`     |
-| `--hylink-detail`      | `HYLINK_DETAIL`       | `false`              | 是否输出 Hylink 每条链路的明细指标                                   |
-| `--ips`                | `ALLOWED_IPS`         | 空（不限制）         | 允许访问 `/metrics` 的 IP 或 CIDR，逗号分隔                          |
-| `--stderrthreshold`    | `LOG_THRESHOLD`       | `INFO`               | 日志级别：`INFO` / `WARNING` / `ERROR`                               |
-| `--log-verbose`        | `LOG_VERBOSE`         | `2`                  | 详细日志级别（0–10）                                                 |
-| `--alsologtostderr`    | `LOG_OUTPUT`          | `true`               | 是否输出日志到 stderr                                                |
+| `--label-define`       | `LABEL_DEFINE`        | 空                   | JSON 全局 Label 重命名映射（详见[指标与标签自定义](#指标与标签自定义)）         |
+| `--sample-duration-ms` | `SAMPLE_DURATION_MS`  | `1000`               | 采样类利用率指标的采样窗口时长（毫秒）；仅 `high` 档中相关指标生效              |
+| `--kube-config`        | `KUBE_CONFIG`         | `/root/.kube/config` | Kubeconfig 路径；不存在时使用 InCluster 配置                                    |
+| `--connect-k8s`        | `CONNECT_K8S`         | `true`               | 是否连接 K8s 采集 Pod 关联信息                                                  |
+| `--resource-prefix`    | `RESOURCE_PREFIX`     | `hcu`                | 产品族资源名前缀，须与 device-plugin 一致：`hcu` / `*cu`                        |
+| `--hylink-detail`      | `HYLINK_DETAIL`       | `false`              | 是否输出 Hylink 每条链路的明细指标                                              |
+| `--ips`                | `ALLOWED_IPS`         | 空（不限制）         | 允许访问 `/metrics` 的 IP 或 CIDR，逗号分隔                                     |
+| `--stderrthreshold`    | `LOG_THRESHOLD`       | `INFO`               | 日志级别：`INFO` / `WARNING` / `ERROR`                                          |
+| `--log-verbose`        | `LOG_VERBOSE`         | `2`                  | 详细日志级别（0–10）                                                            |
+| `--alsologtostderr`    | `LOG_OUTPUT`          | `true`               | 是否输出日志到 stderr                                                           |
 
 **节点名称**：指标 `node` 标签优先读取环境变量 `NODE_NAME`（K8s 部署时由 Downward API 注入），否则读取 `/etc/hostname`。
 
@@ -615,7 +615,7 @@ Exporter 根据 Pod 申请的资源名称，采用不同的关联策略：
 | vHCU 共享           | `hygon.com/<prefix>-share`、`hygon.com/<前缀>-share-<CU>-<显存>` | 通过 vHCU minor number 匹配 |
 | 动态 vHCU（*num）   | `hygon.com/<prefix>num`、`hygon.com/<型号>_<prefix>num` 等 | 结合 `/etc/vdev/dynamic` 与 Pod UID / 容器名匹配 |
 
-其中 `<prefix>` 由 `--resource-prefix` / `RESOURCE_PREFIX` 决定（默认 `hcu` → `hygon.com/hcu`、`hygon.com/hcunum`；设为 `dcu` 则为 `hygon.com/dcu`、`hygon.com/dcunum`）。须与 device-plugin 保持一致。型号变体仍按节点上检测到的设备动态生成（`GetResourceNameList`）。
+其中 `<prefix>` 由 `--resource-prefix` / `RESOURCE_PREFIX` 决定（默认 `hcu` → `hygon.com/hcu`、`hygon.com/hcunum`；设为 `*cu` 则为 `hygon.com/*cu`、`hygon.com/*cunum`）。须与 device-plugin 保持一致。型号变体仍按节点上检测到的设备动态生成（`GetResourceNameList`）。
 
 ### 部署注意事项
 
@@ -692,7 +692,7 @@ hcu-exporter/
 
 **Q: 指标中没有 Pod 信息？**
 
-确认 `--connect-k8s=true`（默认），Kubelet Pod Resources Socket 存在（`/var/lib/kubelet/pod-resources/kubelet.sock`），Pod 已申请 `hygon.com/*` 资源，RBAC 与 `/etc/vdev` 挂载配置正确，且 `--resource-prefix` / `RESOURCE_PREFIX` 与节点上 device-plugin 一致（例如均为 `dcu` 或均为 `*cu`）。
+确认 `--connect-k8s=true`（默认），Kubelet Pod Resources Socket 存在（`/var/lib/kubelet/pod-resources/kubelet.sock`），Pod 已申请 `hygon.com/*` 资源，RBAC 与 `/etc/vdev` 挂载配置正确，且 `--resource-prefix` / `RESOURCE_PREFIX` 与节点上 device-plugin 一致（例如均为 `*cu` ）。
 
 **Q: 进程自动退出并提示 "Metrics Collect Stuck"？**
 
