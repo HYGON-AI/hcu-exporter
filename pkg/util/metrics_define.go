@@ -253,7 +253,7 @@ func exportedFamilyToken() (string, error) {
 
 // applyFamilyPrefix rewrites a built-in hcu_/vhcu_ identifier to the active family.
 // Only the leading family token is replaced; an embedded "hcu" is left unchanged
-// (hcu_process_hcu_percent + dcu -> dcu_process_hcu_percent).
+// (hcu_process_hcu_percent + *cu -> *cu_process_hcu_percent).
 func applyFamilyPrefix(name, token string) string {
 	if token == "" || token == DefaultResourcePrefix {
 		return name
