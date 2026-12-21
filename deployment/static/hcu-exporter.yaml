@@ -8,7 +8,7 @@
 # 5). 可选：配置 SAMPLE_DURATION_MS 采样类利用率窗口毫秒数（默认 1000，仅 high 档相关指标）
 # 6). 可选：配置 ENABLE_METRICS 精确指定指标（非空时覆盖 METRICS_LEVEL）
 # 7). 可选：配置 METRICS_DEFINE / LABEL_DEFINE 自定义导出指标名与 Label 名（JSON 字符串，留空表示不自定义）
-# 8). 可选：配置 RESOURCE_PREFIX 与 device-plugin 保持一致（hcu | *cu | dcu，默认 hcu）
+# 8). 可选：配置 RESOURCE_PREFIX 与 device-plugin 保持一致（hcu | *cu ，默认 hcu）
 # 9). kubectl apply -f hcu-exporter.yaml
 apiVersion: apps/v1
 kind: DaemonSet
