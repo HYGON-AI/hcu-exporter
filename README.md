@@ -248,23 +248,23 @@ docker build -t hcu-exporter:latest .
 
 命令行参数与环境变量一一对应，**命令行优先级高于环境变量**。
 
-| 参数                   | 环境变量              | 默认值               | 说明                                                                                                                                       |
-| ---------------------- | --------------------- | -------------------- |--------------------------------------------------------------------------------------------------------------------------------------------|
-| `--pulse`              | `PULSE`               | `10`                 | 指标采集间隔（秒）                                                                                                                         |
-| `--port`               | `HCU_EXPORTER_LISTEN` | `16080`              | HTTP 监听端口                                                                                                                              |
-| `--metrics-level`      | `METRICS_LEVEL`       | `high`               | 按采集成本启用指标档位：`low` / `medium` / `high`（详见下节）                                                                              |
-| `--enable-metrics`     | `ENABLE_METRICS`      | 空                   | 逗号分隔的**内部指标名**列表；**非空时优先生效，覆盖** `--metrics-level`                                                                   |
-| `--metrics-define`     | `METRICS_DEFINE`      | 空                   | JSON 映射：`RESOURCE_PREFIX` 改写后的指标名 → 导出展示名；**优先于**自动改写（详见[指标与标签自定义](#指标与标签自定义)）                   |
+| 参数                   | 环境变量              | 默认值               | 说明                                                                                                                                         |
+| ---------------------- | --------------------- | -------------------- |----------------------------------------------------------------------------------------------------------------------------------------------|
+| `--pulse`              | `PULSE`               | `10`                 | 指标采集间隔（秒）                                                                                                                           |
+| `--port`               | `HCU_EXPORTER_LISTEN` | `16080`              | HTTP 监听端口                                                                                                                                |
+| `--metrics-level`      | `METRICS_LEVEL`       | `high`               | 按采集成本启用指标档位：`low` / `medium` / `high`（详见下节）                                                                                |
+| `--enable-metrics`     | `ENABLE_METRICS`      | 空                   | 逗号分隔的**内部指标名**列表；**非空时优先生效，覆盖** `--metrics-level`                                                                     |
+| `--metrics-define`     | `METRICS_DEFINE`      | 空                   | JSON 映射：`RESOURCE_PREFIX` 改写后的指标名 → 导出展示名；**优先于**自动改写（详见[指标与标签自定义](#指标与标签自定义)）                    |
 | `--label-define`       | `LABEL_DEFINE`        | 空                   | JSON 映射：`RESOURCE_PREFIX` 改写后的 Label 名 → 展示名；**优先于**自动改写（详见[指标与标签自定义](#指标与标签自定义)）                     |
-| `--sample-duration-ms` | `SAMPLE_DURATION_MS`  | `1000`               | 采样类利用率指标的采样窗口时长（毫秒）；仅 `high` 档中相关指标生效                                                                         |
-| `--kube-config`        | `KUBE_CONFIG`         | `/root/.kube/config` | Kubeconfig 路径；不存在时使用 InCluster 配置                                                                                               |
-| `--connect-k8s`        | `CONNECT_K8S`         | `true`               | 是否连接 K8s 采集 Pod 关联信息                                                                                                             |
-| `--resource-prefix`    | `RESOURCE_PREFIX`     | `hcu`                | 产品族前缀，须与 device-plugin 一致：`hcu` / `*cu` 。同时改写导出指标名与 Label 前缀（`*cu` 导出名去掉 `*`，变为 `cu_*` / `vcu_*`） |
-| `--hylink-detail`      | `HYLINK_DETAIL`       | `false`              | 是否输出 Hylink 每条链路的明细指标                                                                                                         |
-| `--ips`                | `ALLOWED_IPS`         | 空（不限制）         | 允许访问 `/metrics` 的 IP 或 CIDR，逗号分隔                                                                                                |
-| `--stderrthreshold`    | `LOG_THRESHOLD`       | `INFO`               | 日志级别：`INFO` / `WARNING` / `ERROR`                                                                                                     |
-| `--log-verbose`        | `LOG_VERBOSE`         | `2`                  | 详细日志级别（0–10）                                                                                                                       |
-| `--alsologtostderr`    | `LOG_OUTPUT`          | `true`               | 是否输出日志到 stderr                                                                                                                      |
+| `--sample-duration-ms` | `SAMPLE_DURATION_MS`  | `1000`               | 采样类利用率指标的采样窗口时长（毫秒）；仅 `high` 档中相关指标生效                                                                           |
+| `--kube-config`        | `KUBE_CONFIG`         | `/root/.kube/config` | Kubeconfig 路径；不存在时使用 InCluster 配置                                                                                                 |
+| `--connect-k8s`        | `CONNECT_K8S`         | `true`               | 是否连接 K8s 采集 Pod 关联信息                                                                                                               |
+| `--resource-prefix`    | `RESOURCE_PREFIX`     | `hcu`                | 产品族前缀，须与 device-plugin 一致：`hcu` / `*cu` 。同时改写导出指标名与 Label 前缀（`*cu` 导出名去掉 `*`，变为 `cu_*` / `vcu_*`）          |
+| `--hylink-detail`      | `HYLINK_DETAIL`       | `false`              | 是否输出 Hylink 每条链路的明细指标                                                                                                           |
+| `--ips`                | `ALLOWED_IPS`         | 空（不限制）         | 允许访问 `/metrics` 的 IP 或 CIDR，逗号分隔                                                                                                  |
+| `--stderrthreshold`    | `LOG_THRESHOLD`       | `INFO`               | 日志级别：`INFO` / `WARNING` / `ERROR`                                                                                                       |
+| `--log-verbose`        | `LOG_VERBOSE`         | `2`                  | 详细日志级别（0–10）                                                                                                                         |
+| `--alsologtostderr`    | `LOG_OUTPUT`          | `true`               | 是否输出日志到 stderr                                                                                                                        |
 
 **节点名称**：指标 `node` 标签优先读取环境变量 `NODE_NAME`（K8s 部署时由 Downward API 注入），否则读取 `/etc/hostname`。
 
@@ -328,33 +328,33 @@ docker run --name hcu-exporter -d --privileged \
 
 档位为**累加**关系：`medium ⊇ low`，`high ⊇ medium`。默认 `high` 保持与历史「启用全部指标」行为一致。
 
-| 档位 | 单卡额外等待粗估 | 适用场景 | 包含内容 |
-| ---- | ---------------- | -------- | -------- |
+| 档位 | 单卡额外等待粗估 | 适用场景 | 包含内容                                                                                                 |
+| ---- | ---------------- | -------- |----------------------------------------------------------------------------------------------------------|
 | `low` | 通常数十毫秒量级（多项直接读取叠加） | 短 scrape 间隔、卡数多、只要核心运行态 | 温控 / 功耗 / 时钟 / 显存 / 瞬时利用率 `hcu_utilizationrate` / ECC / 风扇 / 拓扑 / UMC / vHCU 等直接查询 |
-| `medium` | 在 low 基础上再增加约数十～数百毫秒 | 需要总线带宽、进程占用、健康状态 | low + DF/Hylink/XHCL 带宽、`hcu_health_status`、进程类 `hcu_process_*` |
-| `high` | 在 medium 基础上增加 4 类约 1 秒查询；整轮共用 4 个 worker 重叠等待，不再按卡串行叠加 | 需要 PCIe 吞吐、采样窗口利用率 | medium + 下表「高成本」指标 |
+| `medium` | 在 low 基础上再增加约数十～数百毫秒 | 需要总线带宽、进程占用、健康状态 | low + DF/Hylink/XHCL 带宽、`hcu_health_status`、进程类 `hcu_process_*`                                   |
+| `high` | 在 medium 基础上增加 4 类约 1 秒查询；整轮共用 4 个 worker 重叠等待，不再按卡串行叠加 | 需要 PCIe 吞吐、采样窗口利用率 | medium + 下表「高成本」指标                                                                              |
 
 ### 高成本指标（仅 `high`）
 
-| 内部指标名 | dcgm API | hy-smi 参考 | 文档中位耗时 | 说明 |
-| ---------- | -------- | ----------- | -----------: | ---- |
-| `hcu_pciebw_mb` / `hcu_pcie_sent_mb` / `hcu_pcie_receive_mb` | `PcieBw` | `--showbw` | ~1088 ms | 固定约 1s 吞吐窗口；三指标合并一次调用 |
-| `hcu_util_percent` | `DevBusyPercent` | `--showhcuutil` | ~1025 ms | last second busy% |
-| `hcu_cu_usage` | `HCUCuUsage` | `--showcuutil` | ~1074 ms | last second CU 利用率 |
-| `hcu_sampled_usage` | `HCUSampledUsage` | 无独立 CLI | ≈ `--sample-duration-ms`（默认 1000） | 调用方指定采样窗口 |
-| `hcu_cu_sampled_usage` / `hcu_cu_util` | `HCUCUSampledUsage`（一次调用填两个指标） | 无独立 CLI | ≈ `--sample-duration-ms` | `hcu_cu_util` 不再单独调用 `DevCuUtil` |
+| 内部指标名 | dcgm API | hy-smi 参考 | 文档中位耗时 | 说明                                       |
+| ---------- | -------- | ----------- | -----------: |--------------------------------------------|
+| `hcu_pciebw_mb` / `hcu_pcie_sent_mb` / `hcu_pcie_receive_mb` | `PcieBw` | `--showbw` | ~1088 ms | 固定约 1s 吞吐窗口；三指标合并一次调用     |
+| `hcu_util_percent` | `DevBusyPercent` | `--showhcuutil` | ~1025 ms | last second busy%                          |
+| `hcu_cu_usage` | `HCUCuUsage` | `--showcuutil` | ~1074 ms | last second CU 利用率                      |
+| `hcu_sampled_usage` | `HCUSampledUsage` | 无独立 CLI | ≈ `--sample-duration-ms`（默认 1000） | 调用方指定采样窗口                         |
+| `hcu_cu_sampled_usage` / `hcu_cu_util` | `HCUCUSampledUsage`（一次调用填两个指标） | 无独立 CLI | ≈ `--sample-duration-ms` | `hcu_cu_util` 不再单独调用 `DevCuUtil`     |
 | `hcu_wave_sampled_usage` / `hcu_wave_util` | `HCUWaveSampledUsage`（一次调用填两个指标） | 无独立 CLI | ≈ `--sample-duration-ms` | `hcu_wave_util` 不再单独调用 `DevWaveUtil` |
 
 > `PcieBw` 与三项采样查询在普通指标和虚拟卡指标之后执行，所有卡共用 4 个 worker。同一接口只调用一次。`hcu_util_percent` 和 `hcu_cu_usage` 仍走原来的串行路径。可将 `--sample-duration-ms` 调小以降低采样类耗时，并重新压测。
 
 ### 中成本补充（`medium` / `high`）
 
-| 内部指标名 | dcgm API | hy-smi 参考 | 文档中位耗时 |
-| ---------- | -------- | ----------- | -----------: |
-| `hcu_df_bw_*` | `DFBandwidth` | `--showdfbw` | ~54 ms |
+| 内部指标名 | dcgm API | hy-smi 参考 |                   文档中位耗时 |
+| ---------- | -------- | ----------- |-------------------------------:|
+| `hcu_df_bw_*` | `DFBandwidth` | `--showdfbw` |                       ~54 ms   |
 | `hcu_hylink_*` / `hcu_xhcl_bw` | `HyLinkStatusByHcuId` / `XHCLBandwidth` | `--showxhclbw` 等 | 数毫秒～采样 delay（环境相关） |
-| `hcu_health_status` | `HCUHealthCheck` | `--healthcheck` | ~44 ms |
-| `hcu_process_*` | `ProcessHCUInfo` 等 | `--showpids` | ~36 ms（进程多时上升） |
+| `hcu_health_status` | `HCUHealthCheck` | `--healthcheck` |                         ~44 ms |
+| `hcu_process_*` | `ProcessHCUInfo` 等 | `--showpids` |         ~36 ms（进程多时上升） |
 
 ### 低成本示例（`low` 及更高档均包含）
 
@@ -380,13 +380,13 @@ docker run --name hcu-exporter -d --privileged \
 
 Exporter 对外暴露的指标名、以及名称里带产品族前缀的 Label，默认跟随 `RESOURCE_PREFIX`。`RESOURCE_PREFIX=hcu` 时导出名与内部名相同。改为 `*cu` 时：
 
-| 改写后的名称（`METRICS_DEFINE` / `LABEL_DEFINE` 的 key） | 对应内部名 |
-|----------------------------------------------------------| ---------- |
-| `*cu_ce_count`                                           | `hcu_ce_count` |
-| `v*cu_utilizationrate`                                   | `vhcu_utilizationrate` |
+| 改写后的名称（`METRICS_DEFINE` / `LABEL_DEFINE` 的 key） | 对应内部名                                     |
+|----------------------------------------------------------|------------------------------------------------|
+| `*cu_ce_count`                                           | `hcu_ce_count`                                 |
+| `v*cu_utilizationrate`                                   | `vhcu_utilizationrate`                         |
 | `*cu_process_hcu_percent`                                | `hcu_process_hcu_percent`（只改开头的 `hcu_`） |
-| Label `*cu_pod_name`                                     | `hcu_pod_name` |
-| Label `v*cu_minor_number`                                | `vhcu_minor_number` |
+| Label `*cu_pod_name`                                     | `hcu_pod_name`                                 |
+| Label `v*cu_minor_number`                                | `vhcu_minor_number`                            |
 
 规则：`hcu_*` → `<family>_*`，`vhcu_*` → `v<family>_*`。`RESOURCE_PREFIX=*cu` 时，Prometheus 名称不能包含 `*`，实际导出名和配置 key 使用去掉 `*` 后的 `cu`（`cu_ce_count`、`vcu_utilizationrate`、`cu_pod_name`）；K8s 资源名仍是 `hygon.com/*cu`。
 
