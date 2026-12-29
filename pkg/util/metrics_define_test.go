@@ -83,7 +83,7 @@ func TestResourcePrefixRewritesExportedNames(t *testing.T) {
 	t.Cleanup(func() {
 		_ = InitResourcePrefix(DefaultResourcePrefix)
 	})
-	if err := InitResourcePrefix("dcu"); err != nil {
+	if err := InitResourcePrefix("abcu"); err != nil {
 		t.Fatalf("init prefix: %v", err)
 	}
 
@@ -91,24 +91,24 @@ func TestResourcePrefixRewritesExportedNames(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if cfg.FamilyToken() != "dcu" {
-		t.Fatalf("FamilyToken() = %q, want dcu", cfg.FamilyToken())
+	if cfg.FamilyToken() != "abcu" {
+		t.Fatalf("FamilyToken() = %q, want abcu", cfg.FamilyToken())
 	}
-	if got := cfg.DisplayName("hcu_ce_count"); got != "dcu_ce_count" {
-		t.Fatalf("DisplayName(hcu_ce_count) = %q, want dcu_ce_count", got)
+	if got := cfg.DisplayName("hcu_ce_count"); got != "abcu_ce_count" {
+		t.Fatalf("DisplayName(hcu_ce_count) = %q, want abcu_ce_count", got)
 	}
-	if got := cfg.DisplayName("vhcu_utilizationrate"); got != "vdcu_utilizationrate" {
-		t.Fatalf("DisplayName(vhcu_utilizationrate) = %q, want vdcu_utilizationrate", got)
+	if got := cfg.DisplayName("vhcu_utilizationrate"); got != "vabcu_utilizationrate" {
+		t.Fatalf("DisplayName(vhcu_utilizationrate) = %q, want vabcu_utilizationrate", got)
 	}
-	if got := cfg.DisplayName("hcu_process_hcu_percent"); got != "dcu_process_hcu_percent" {
-		t.Fatalf("DisplayName(hcu_process_hcu_percent) = %q, want dcu_process_hcu_percent", got)
+	if got := cfg.DisplayName("hcu_process_hcu_percent"); got != "abcu_process_hcu_percent" {
+		t.Fatalf("DisplayName(hcu_process_hcu_percent) = %q, want abcu_process_hcu_percent", got)
 	}
 
 	labels := cfg.LabelsForMetric("vhcu_utilizationrate", VHcuLabels)
 	want := []string{
-		"vdcu_minor_number", "vdcu_computer_unit", "vdcu_memory_cap",
+		"vabcu_minor_number", "vabcu_computer_unit", "vabcu_memory_cap",
 		"device_id", "minor_number", "name", "node",
-		"dcu_pod_namespace", "dcu_pod_name", "container",
+		"abcu_pod_namespace", "abcu_pod_name", "container",
 	}
 	if len(labels) != len(want) {
 		t.Fatalf("labels = %v, want %v", labels, want)
@@ -124,7 +124,7 @@ func TestResourcePrefixRewritesExportedNames(t *testing.T) {
 		"vhcu_minor_number": "1",
 		"device_id":         "dev-1",
 	})
-	if remapped["dcu_pod_name"] != "demo" || remapped["vdcu_minor_number"] != "1" || remapped["device_id"] != "dev-1" {
+	if remapped["abcu_pod_name"] != "demo" || remapped["vabcu_minor_number"] != "1" || remapped["device_id"] != "dev-1" {
 		t.Fatalf("unexpected remapped labels: %v", remapped)
 	}
 }
@@ -133,13 +133,13 @@ func TestMetricsAndLabelDefineOverrideResourcePrefix(t *testing.T) {
 	t.Cleanup(func() {
 		_ = InitResourcePrefix(DefaultResourcePrefix)
 	})
-	if err := InitResourcePrefix("dcu"); err != nil {
+	if err := InitResourcePrefix("abcu"); err != nil {
 		t.Fatalf("init prefix: %v", err)
 	}
 
 	cfg, err := NewMetricConfig(
-		`{"dcu_ce_count":"ce_count","dcu_temp":"hcu_temp"}`,
-		`{"dcu_pod_name":"pod_name","vdcu_minor_number":"vhcu_minor_number"}`,
+		`{"abcu_ce_count":"ce_count","abcu_temp":"hcu_temp"}`,
+		`{"abcu_pod_name":"pod_name","vabcu_minor_number":"vhcu_minor_number"}`,
 	)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -150,8 +150,8 @@ func TestMetricsAndLabelDefineOverrideResourcePrefix(t *testing.T) {
 	if got := cfg.DisplayName("hcu_temp"); got != "hcu_temp" {
 		t.Fatalf("DisplayName(hcu_temp) = %q, want hcu_temp", got)
 	}
-	if got := cfg.DisplayName("vhcu_utilizationrate"); got != "vdcu_utilizationrate" {
-		t.Fatalf("DisplayName(vhcu_utilizationrate) = %q, want vdcu_utilizationrate", got)
+	if got := cfg.DisplayName("vhcu_utilizationrate"); got != "vabcu_utilizationrate" {
+		t.Fatalf("DisplayName(vhcu_utilizationrate) = %q, want vabcu_utilizationrate", got)
 	}
 
 	labels := cfg.LabelsForMetric("vhcu_temp", VHcuLabels)
@@ -159,13 +159,13 @@ func TestMetricsAndLabelDefineOverrideResourcePrefix(t *testing.T) {
 	for _, label := range labels {
 		got[label] = struct{}{}
 	}
-	for _, label := range []string{"pod_name", "vhcu_minor_number", "dcu_pod_namespace", "vdcu_computer_unit", "vdcu_memory_cap"} {
+	for _, label := range []string{"pod_name", "vhcu_minor_number", "abcu_pod_namespace", "vabcu_computer_unit", "vabcu_memory_cap"} {
 		if _, ok := got[label]; !ok {
 			t.Fatalf("missing label %q in %v", label, labels)
 		}
 	}
-	if _, ok := got["dcu_pod_name"]; ok {
-		t.Fatalf("LABEL_DEFINE should keep hcu_pod_name from becoming dcu_pod_name: %v", labels)
+	if _, ok := got["abcu_pod_name"]; ok {
+		t.Fatalf("LABEL_DEFINE should keep hcu_pod_name from becoming abcu_pod_name: %v", labels)
 	}
 }
 
@@ -173,10 +173,10 @@ func TestResourcePrefixMetricNameConflict(t *testing.T) {
 	t.Cleanup(func() {
 		_ = InitResourcePrefix(DefaultResourcePrefix)
 	})
-	if err := InitResourcePrefix("dcu"); err != nil {
+	if err := InitResourcePrefix("abcu"); err != nil {
 		t.Fatalf("init prefix: %v", err)
 	}
-	_, err := NewMetricConfig(`{"dcu_ce_count":"dcu_temp"}`, "")
+	_, err := NewMetricConfig(`{"abcu_ce_count":"abcu_temp"}`, "")
 	if err == nil {
 		t.Fatal("expected display name conflict with resource-prefix rewrite of hcu_temp")
 	}
@@ -186,19 +186,19 @@ func TestDefineKeysUsePrefixedNames(t *testing.T) {
 	t.Cleanup(func() {
 		_ = InitResourcePrefix(DefaultResourcePrefix)
 	})
-	if err := InitResourcePrefix("dcu"); err != nil {
+	if err := InitResourcePrefix("abcu"); err != nil {
 		t.Fatalf("init prefix: %v", err)
 	}
 
-	cfg, err := NewMetricConfig(`{"dcu_ce_count":"ce_count"}`, `{"dcu_pod_name":"pod_name","block_type":"b_type"}`)
+	cfg, err := NewMetricConfig(`{"abcu_ce_count":"ce_count"}`, `{"abcu_pod_name":"pod_name","block_type":"b_type"}`)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if got := cfg.DisplayName("hcu_ce_count"); got != "ce_count" {
 		t.Fatalf("DisplayName(hcu_ce_count) = %q, want ce_count", got)
 	}
-	if got := cfg.DisplayName("hcu_temp"); got != "dcu_temp" {
-		t.Fatalf("DisplayName(hcu_temp) = %q, want dcu_temp", got)
+	if got := cfg.DisplayName("hcu_temp"); got != "abcu_temp" {
+		t.Fatalf("DisplayName(hcu_temp) = %q, want abcu_temp", got)
 	}
 	ceLabels := cfg.LabelsForMetric("hcu_ce_count", HCUErrLabels)
 	hasPod, hasBlock := false, false
@@ -209,7 +209,7 @@ func TestDefineKeysUsePrefixedNames(t *testing.T) {
 		if label == "b_type" {
 			hasBlock = true
 		}
-		if label == "dcu_pod_name" || label == "hcu_pod_name" || label == "block_type" {
+		if label == "abcu_pod_name" || label == "hcu_pod_name" || label == "block_type" {
 			t.Fatalf("unexpected label %q in %v", label, ceLabels)
 		}
 	}
@@ -218,10 +218,10 @@ func TestDefineKeysUsePrefixedNames(t *testing.T) {
 	}
 
 	if _, err := NewMetricConfig(`{"hcu_ce_count":"ce_count"}`, ""); err == nil {
-		t.Fatal("expected unknown metric when METRICS_DEFINE key is the built-in name under prefix dcu")
+		t.Fatal("expected unknown metric when METRICS_DEFINE key is the built-in name under prefix abcu")
 	}
 	if _, err := NewMetricConfig("", `{"hcu_pod_name":"pod_name"}`); err == nil {
-		t.Fatal("expected unknown label when LABEL_DEFINE key is the built-in name under prefix dcu")
+		t.Fatal("expected unknown label when LABEL_DEFINE key is the built-in name under prefix abcu")
 	}
 }
 
